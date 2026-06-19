@@ -43,6 +43,11 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    /* Clip horizontal overflow at the root so a few stray px never expand the
+       layout viewport — which on mobile would trigger a zoom-out (scale < 1).
+       `clip` (not `hidden`) avoids creating a scroll container, so it can't
+       break `position: sticky` descendants. */
+    overflow-x: clip;
     /* scroll handled by Lenis — do NOT set scroll-behavior */
   }
 
@@ -91,10 +96,11 @@
 }
 
 @layer utilities {
-  /* fluid display sizes */
+  /* fluid display sizes — capped so the longest single word (≈11em wide in
+     Unbounded, e.g. «Инфраструктура,») never overflows its column. */
   .text-hero {
-    font-size: clamp(2.75rem, 9vw, 7rem);
-    line-height: 0.92;
+    font-size: clamp(1.75rem, 6.4vw, 4.25rem);
+    line-height: 0.94;
     letter-spacing: -0.04em;
   }
   .text-h2 {
@@ -150,6 +156,23 @@
   .link-underline:hover {
     background-size: 100% 1px;
   }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* CSS-driven so it can't get stuck at the initial (invisible) state the way a
+   JS animation library can on a freshly-mounted node. */
+.animate-menu-in {
+  animation: menu-in 0.3s var(--ease-quart) both;
 }
 
 @keyframes marquee {

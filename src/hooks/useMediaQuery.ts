@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react'
 
-/** Reactive media-query hook. Defaults to false during SSR/first paint. */
+/**
+ * Reactive media-query hook. The initial value is read synchronously from
+ * `matchMedia` so the very first render already matches the viewport. This
+ * avoids a false→true flip that would remount layout-sensitive subtrees
+ * (e.g. the GSAP-pinned LayersScroll) and crash React's reconciler with a
+ * `removeChild` error.
+ */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(false)
+  const [matches, setMatches] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(query).matches : false,
+  )
 
   useEffect(() => {
     const mq = window.matchMedia(query)

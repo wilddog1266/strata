@@ -42,7 +42,7 @@ export default function Capabilities() {
       </div>
 
       {/* stack marquee */}
-      <div className="mt-20 flex flex-col gap-6">
+      <div className="mt-20 flex flex-col gap-6 overflow-hidden">
         <p className="mono-label text-center">работает с вашим стеком</p>
         <div
           className="flex w-max animate-marquee gap-12 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]"

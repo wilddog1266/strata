@@ -17,9 +17,9 @@ export default function Hero() {
     <section
       id="top"
       ref={ref}
-      className="relative mx-auto grid min-h-dvh max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-24 pt-36 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:pt-40"
+      className="relative mx-auto grid min-h-dvh max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-24 pt-36 sm:px-8 lg:pt-40 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]"
     >
-      <motion.div style={{ y: yText, opacity: fade }} className="flex flex-col gap-8">
+      <motion.div style={{ y: yText, opacity: fade }} className="flex min-w-0 flex-col gap-8">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -69,7 +69,7 @@ export default function Hero() {
 function HeroStack() {
   const reduced = usePrefersReducedMotion()
   return (
-    <div className="relative hidden lg:block" aria-hidden>
+    <div className="relative hidden min-w-0 xl:block" aria-hidden>
       <div className="flex flex-col gap-3">
         {LAYERS.map((layer, i) => (
           <motion.div
