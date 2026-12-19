@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -13,30 +13,6 @@ gsap.registerPlugin(ScrollTrigger)
 export default function LayersScroll() {
   const reduced = usePrefersReducedMotion()
   const isMobile = useIsMobile()
-  const rootRef = useRef<HTMLElement>(null)
-  const pinRef = useRef<HTMLDivElement>(null)
-  const [active, setActive] = useState(0)
-
-  useEffect(() => {
-    if (reduced || isMobile) return
-    const ctx = gsap.context(() => {
-      const lenis = (window as unknown as { __lenis?: { on: (e: string, cb: () => void) => void } }).__lenis
-      lenis?.on('scroll', ScrollTrigger.update)
-
-      ScrollTrigger.create({
-        trigger: rootRef.current,
-        start: 'top top',
-        end: () => `+=${LAYERS.length * 90}%`,
-        pin: pinRef.current,
-        scrub: true,
-        onUpdate: (self) => {
-          setActive(Math.min(LAYERS.length - 1, Math.floor(self.progress * LAYERS.length * 0.999)))
-        },
-      })
-    }, rootRef)
-    return () => ctx.revert()
-  }, [reduced, isMobile])
-
   // Static stacked fallback for reduced-motion / mobile.
   if (reduced || isMobile) {
     return (
@@ -44,7 +20,7 @@ export default function LayersScroll() {
         <Header />
         <div className="mt-14 flex flex-col gap-4">
           {LAYERS.map((l) => (
-            <article key={l.id} className="card p-7">
+            <article key={l.id} id={`layer-${l.id}`} className="card scroll-mt-24 p-7">
               <div className="mb-3 flex items-center gap-3">
                 <l.icon className="size-5 text-signal" />
                 <span className="font-mono text-xs text-ink-4">{l.index}</span>
@@ -59,10 +35,39 @@ export default function LayersScroll() {
     )
   }
 
+  return <PinnedLayers />
+}
+
+// Unmount the entire pinned section before switching layouts. GSAP wraps
+// the pin in a spacer, so React must not reconcile its children in place.
+function PinnedLayers() {
+  const rootRef = useRef<HTMLElement>(null)
+  const pinRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: rootRef.current,
+        start: 'top top',
+        end: () => `+=${LAYERS.length * 90}%`,
+        pin: pinRef.current,
+        scrub: true,
+        onUpdate: (self) => {
+          setActive(Math.min(LAYERS.length - 1, Math.floor(self.progress * LAYERS.length * 0.999)))
+        },
+      })
+    }, rootRef)
+    return () => ctx.revert()
+  }, [])
+
   const layer = LAYERS[active]
 
   return (
     <section id="layers" ref={rootRef} className="relative">
+      {LAYERS.map((item, i) => (
+        <span key={item.id} id={`layer-${item.id}`} aria-hidden className="absolute" style={{ top: `${(i + 0.25) * 90}vh` }} />
+      ))}
       <div ref={pinRef} className="mx-auto flex min-h-dvh max-w-7xl flex-col justify-center px-5 py-20 sm:px-8">
         <Header />
 
